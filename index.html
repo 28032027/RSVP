@@ -169,6 +169,7 @@
 
   /* NAME ROW */
   .name-row { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin-bottom: 1rem; }
+  .email-row { margin-bottom: 1rem; }
   .name-input {
     border: none; border-bottom: 0.5px solid var(--border);
     background: transparent; font-size: 17px;
@@ -509,6 +510,69 @@ const GUEST_LIST = {
   'ralf-pampel':             [ {first:'Ralf',          last:'Pampel'} ],
 };
 
+const EMAIL_LIST = {
+  'philip-kitchen':           'philipjameskitchen@gmail.com',
+  'evelyn-schott':            'philipjameskitchen@gmail.com',
+  'konrad-doerner':           'konrad.doerner@t-online.de',
+  'lisa-heissenberger':       'heissenberger.lisa@gmail.com',
+  'alexander-rauch':          'heissenberger.lisa@gmail.com',
+  'nikita-fadeev':            'nikita.fadeev@thequantgroup.org',
+  'volker-helfenbein':        'vhelf@gmx.de',
+  'julius-vongierke':         'juliusvongierke@gmail.com',
+  'louise-skajem':            'juliusvongierke@gmail.com',
+  'spencer-bienvenue':        'georgia.frisby@gmail.com',
+  'georgia-bienvenue':        'georgia.frisby@gmail.com',
+  'brett-he':                 'brett.he9@gmail.com',
+  'rebecca-ha':               'brett.he9@gmail.com',
+  'cathrin-schornsteinweber': 'c_schornsteinweber@yahoo.de',
+  'klaus-sulzbach':           'klaus-sulzbach@t-online.de',
+  'katharina-sulzbach':       'klaus-sulzbach@t-online.de',
+  'klaudia-birner':           'klaudiakostolna@gmail.com',
+  'christoph-birner':         'klaudiakostolna@gmail.com',
+  'lili-leitner':             'lili.leitner@gmx.at',
+  'lukas-sauerzapf':          'lili.leitner@gmx.at',
+  'christoph-vonkalkstein':   'kalkstein.c@gmail.com',
+  'mark-bratton':             'markabratton@gmail.com',
+  'francesca-white':          'markabratton@gmail.com',
+  'rory-hayward':             'rww.hayward@gmail.com',
+  'jay-vern-lim':             'lima01@outlook.com',
+  'patrick-thompson':         'patrick.thompson@whitecase.com',
+  'andre-libeaux':            'andre.libeaux@gmail.com',
+  'pete-manakit':             'peerakarn@ionenergy.ai',
+  'dwayne-yin':               'cwjy38@gmail.com',
+  'ayla-ghaffarzadehgan':     'ayla.ghaffarzadegan@gmail.com',
+  'dimitris-papadoukakis':    'ayla.ghaffarzadegan@gmail.com',
+  'isabella-coker':           'jamesbellacoker@gmail.com',
+  'james-coker':              'jamesbellacoker@gmail.com',
+  'samy-radwan':              'samyrad97@gmail.com',
+  'alex-haliassos':           'ahaliassos@gmail.com',
+  'danielle-stobie':          'dmstobie@gmail.com',
+  'tim-balko':                'timbalko@yahoo.com',
+  'mariana-graca':            'timbalko@yahoo.com',
+  'hayden-scillitoe':         'haydenscillitoe@outlook.com',
+  'carolyn-wong':             'haydenscillitoe@outlook.com',
+  'hendrik-walter':           'hendrik@walter-ol.de',
+  'victoria-otterloo':        'victoria.cinel@icloud.com',
+  'fernando-otterloo':        'victoria.cinel@icloud.com',
+  'evangeline-tawil':         'evangeline.tawil@gmail.com',
+  'rafaela-neves':            'rafaelangp@gmail.com',
+  'sam-halterman':            'halterman1@icloud.com',
+  'daniel-vanderveen':        'hannahgriesmayr@gmail.com',
+  'hannah-griesmayr':         'hannahgriesmayr@gmail.com',
+  'richard-hinkelmann':       'r.hinkelmann@hpartner-immo.at',
+  'ida-krnjic':               'r.hinkelmann@hpartner-immo.at',
+  'sophie-kirkovits':         'sophie-lang@gmx.at',
+  'felix-kirkovits':          'sophie-lang@gmx.at',
+  'rebecca-pepl':             'rebecca.pepl@gmx.at',
+  'kalinda-xie':              'kalinda.xie@gmail.com',
+  'felix-poernbacher':        'felix.poernbacher@outlook.com',
+  'helen-hartl':              'helen.bbgt@gmail.com',
+  'oliver-hartl':             'helen.bbgt@gmail.com',
+};
+
+const ENTRY_TO_SLUG = new Map();
+Object.entries(GUEST_LIST).forEach(([slug, entry]) => ENTRY_TO_SLUG.set(entry, slug));
+
 let guests = [];
 let state  = [];
 
@@ -599,11 +663,16 @@ function onPrimaryNameInput() {
     if (slug === lastMatchedSlug) return; // nothing changed, skip re-render
     lastMatchedSlug = slug;
 
+    if (match && !guests[0].email) {
+      const guestSlug = ENTRY_TO_SLUG.get(match);
+      if (guestSlug && EMAIL_LIST[guestSlug]) guests[0].email = EMAIL_LIST[guestSlug];
+    }
+
     if (match && match.length > 1) {
       const isUnnamed = !!match[1].plusOne;
       guests = [guests[0]];
       state  = [state[0]];
-      guests.push({first: isUnnamed ? '' : match[1].first, last: isUnnamed ? '' : (match[1].last || ''), optional: isUnnamed, toggled: false});
+      guests.push({first: isUnnamed ? '' : match[1].first, last: isUnnamed ? '' : (match[1].last || ''), email: '', optional: isUnnamed, toggled: false});
       state.push({attending: null, dietType: 'none', dietNote: ''});
     } else {
       // Solo or no match — one slot only
@@ -615,7 +684,7 @@ function onPrimaryNameInput() {
 }
 
 window.addEventListener('load', () => {
-  guests = [{first: '', last: ''}];
+  guests = [{first: '', last: '', email: ''}];
   state  = [{attending: null, dietType: 'none', dietNote: ''}];
   render();
 });
@@ -631,6 +700,10 @@ function personBlockHTML(g, i) {
           placeholder="${fnPlaceholder}" oninput="${i===0 ? 'onPrimaryNameInput()' : `guests[${i}].first=this.value`}"/>
         <input class="name-input" id="ln-${i}" value="${g.last}"
           placeholder="${lnPlaceholder}" oninput="${i===0 ? 'onPrimaryNameInput()' : `guests[${i}].last=this.value`}"/>
+      </div>
+      <div class="email-row">
+        <input class="name-input" id="email-${i}" type="email" value="${g.email||''}"
+          placeholder="Email address" oninput="guests[${i}].email=this.value"/>
       </div>
       <div class="attend-row">
         <div class="tog-pair">
@@ -707,6 +780,14 @@ function submitRSVP() {
     err.className = 'error-msg show'; return;
   }
 
+  if (activeGuests.some(g => {
+    const e = (g.email || '').trim();
+    return !e || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(e);
+  })) {
+    err.textContent = 'Please enter a valid email address for each guest.';
+    err.className = 'error-msg show'; return;
+  }
+
   const btn = document.getElementById('submitBtn');
   btn.disabled = true; btn.textContent = 'Sending…';
 
@@ -716,6 +797,7 @@ function submitRSVP() {
   const payload = {
     guests: activeGuests.map((g) => { const i = guests.indexOf(g); return {
       name:      (g.first+' '+g.last).trim(),
+      email:     (g.email || '').trim(),
       attending: state[i].attending,
       dietary:   state[i].dietType==='specify' ? state[i].dietNote : 'None',
     }; }),
