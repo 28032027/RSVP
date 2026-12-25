@@ -483,9 +483,9 @@ const GUEST_LIST = {
   'evangeline-tawil':        [ {first:'Evangeline',    last:'Tawil'},            {plusOne:true} ],
   'jason-yuen':              [ {first:'Jason',         last:'Yuen'},             {plusOne:true} ],
   'sam-halterman':           [ {first:'Sam',           last:'Halterman'},        {plusOne:true} ],
+  'cathrin-schornsteinweber':[ {first:'Cathrin',       last:'Schornstein-Weber'},{plusOne:true} ],
   // Solo
   'alexander-schott':        [ {first:'Alexander',     last:'Schott'} ],
-  'cathrin-schornsteinweber':[ {first:'Cathrin',       last:'Schornstein-Weber'} ],
   'samy-radwan':             [ {first:'Samy',          last:'Radwan'} ],
   'felix-poernbacher':       [ {first:'Felix',         last:'Poernbacher'} ],
   'andre-libeaux':           [ {first:'Andre',         last:'Libeaux'} ],
@@ -583,8 +583,17 @@ const FIRST_NAME_LOOKUP = {};
 function nameKeys(first, last) {
   const full = normalize(first + ' ' + last);
   const words = last.trim().split(/\s+/);
-  if (words.length === 1) return [full];
-  const keys = new Set([full]);
+  // Hyphenated surnames (e.g. "Schornstein-Weber"): also match either part alone
+  // ("Cathrin Weber", "Cathrin Schornstein") and the part-joined form.
+  const hyphenKeys = [];
+  if (last.includes('-')) {
+    const parts = last.split('-').map(s => s.trim()).filter(Boolean);
+    parts.forEach(p => hyphenKeys.push(normalize(first + ' ' + p)));
+    hyphenKeys.push(normalize(first + ' ' + parts.join('')));
+    hyphenKeys.push(normalize(first + ' ' + parts.join(' ')));
+  }
+  if (words.length === 1) return [...new Set([full, ...hyphenKeys])];
+  const keys = new Set([full, ...hyphenKeys]);
   // first + first word (e.g. "Oliver Skajem", "Quinn Werner")
   keys.add(normalize(first + ' ' + words[0]));
   // first + last word (e.g. "Oliver Atter")
